@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>নগর এক্সপ্রেস ফাউন্ডেশন | Certificate Generator</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Great+Vibes&family=Oswald:wght@500;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --green:#006b35;
+      --green-dark:#004f28;
+      --gold:#d7a91e;
+      --cream:#f6f2e6;
+      --dark:#112018;
+      --muted:#5e6d63;
+      --shadow:0 18px 45px rgba(0,0,0,.10);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:'Anek Bangla','Poppins',sans-serif;background:#f4f8f2;color:var(--dark)}
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1180px;margin:auto;padding:0 18px}
+
+    .nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,107,53,.12)}
+    .nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:12px;color:var(--green);font-size:20px;font-weight:800}
+    .brand-logo{width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+    .menu{display:flex;gap:20px;font-weight:800;color:#20372a}
+    .menu a:hover{color:var(--green)}
+
+    .hero{position:relative;overflow:hidden;padding:88px 0 96px;color:#fff;background:linear-gradient(135deg,#004c25,#008f46 58%,#0b6b3d)}
+    .hero::before{content:'⚽';position:absolute;left:-40px;top:105px;font-size:260px;opacity:.07;filter:grayscale(1)}
+    .hero::after{content:'';position:absolute;right:-210px;bottom:-250px;width:600px;height:600px;border-radius:50%;border:48px solid rgba(215,169,30,.72);box-shadow:0 0 0 28px rgba(255,255,255,.08)}
+    .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:38px;align-items:center}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);font-weight:800;margin-bottom:18px}
+    .hero h1{margin:0 0 18px;font-size:clamp(42px,6vw,78px);line-height:1.06;font-weight:800;letter-spacing:-.4px}
+    .hero p{margin:0;max-width:760px;font-size:21px;line-height:1.75;opacity:.96}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:13px 22px;border-radius:14px;font-weight:900;border:0;cursor:pointer}
+    .btn.gold{background:var(--gold);color:#15160d}.btn.white{background:#fff;color:var(--green)}
+    .hero-card{padding:28px;border-radius:28px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);box-shadow:0 26px 70px rgba(0,0,0,.22);backdrop-filter:blur(12px)}
+    .hero-card h3{font-size:28px;margin:0 0 14px}.hero-card ul{margin:0;padding-left:22px;font-size:18px;line-height:1.85}
+
+    section{padding:76px 0}
+    .section-head{text-align:center;margin-bottom:34px}
+    .section-head h2{font-size:clamp(34px,4.5vw,54px);line-height:1.12;color:var(--green);margin:0}
+    .section-head p{max-width:850px;margin:12px auto 0;color:var(--muted);font-size:19px;line-height:1.75}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .card{background:#fff;border-radius:24px;padding:25px;box-shadow:var(--shadow);border:1px solid rgba(0,107,53,.08)}
+    .card h3{margin:0 0 10px;color:var(--green);font-size:25px}.card p{font-size:18px;line-height:1.75;margin:0}.wide{grid-column:span 2}.highlight{background:linear-gradient(135deg,#fff,#f7fbf4);border-left:6px solid var(--gold)}
+
+    .certificate-section{background:linear-gradient(180deg,#fff,#eef7ed)}
+    .controls{background:#fff;padding:18px;border-radius:22px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:end;margin-bottom:18px}
+    label{display:block;font-weight:900;color:var(--green);font-size:18px;margin-bottom:8px}
+    input{width:100%;height:52px;border:1px solid #cad8cc;border-radius:14px;padding:0 15px;font-size:17px;outline:none}
+    .download-btn{height:52px;border:0;border-radius:14px;padding:0 20px;font-weight:900;cursor:pointer;background:var(--green);color:white}
+    .download-btn.pdf{background:var(--gold);color:#111}
+    .preview-area{background:#fff;border-radius:22px;padding:12px;overflow-x:auto;box-shadow:var(--shadow)}
+
+    /* Certificate */
+    #certificate{width:1448px;height:1024px;position:relative;margin:auto;overflow:hidden;background:#f4f1e6;font-family:'Poppins',sans-serif;color:#071016}
+    .cert-bg{position:absolute;inset:0;background:radial-gradient(circle at 15% 35%,transparent 0 135px,rgba(96,96,75,.13) 138px 153px,transparent 156px),radial-gradient(circle at 88% 58%,transparent 0 142px,rgba(96,96,75,.13) 145px 160px,transparent 163px),#f4f1e6}
+    .cert-bg::before{content:'';position:absolute;left:-285px;top:-390px;width:720px;height:720px;border-radius:50%;border:54px solid var(--green);box-shadow:0 0 0 15px var(--gold)}
+    .cert-bg::after{content:'';position:absolute;right:-335px;bottom:-390px;width:790px;height:790px;border-radius:50%;border:54px solid var(--green);box-shadow:0 0 0 15px var(--gold)}
+    .cert-border{position:absolute;inset:20px;border:4px solid var(--gold);z-index:2}
+    .brush-top,.brush-bottom{left:0;bottom:205px;transform:rotate(-3deg)}
+    .brush-top{right:95px;top:-10px}.brush-bottom{left:0;bottom:155px;transform:rotate(-3deg)}
+    .dots-left,.dots-right{position:absolute;width:190px;height:160px;opacity:.30;background-image:radial-gradient(#9fa188 3px,transparent 4px);background-size:18px 18px;z-index:1}
+    .dots-left{left:20px;top:650px}.dots-right{right:170px;top:108px}
+
+    .cert-content{position:relative;z-index:3;height:100%;text-align:center;padding-top:38px}
+    .cert-logo{
+  width:auto;
+  height:auto;
+  text-align:center;
+  margin:0 auto 18px;
+}
+
+    .cert-title{font-family:'Oswald',sans-serif;font-size:142px;line-height:.88;margin:0;font-weight:700;letter-spacing:3px;color:#081119}
+    .subtitle{margin:24px auto 16px;display:flex;align-items:center;justify-content:center;gap:18px;color:#147142;font-size:42px;font-weight:800}
+    .subtitle::before,.subtitle::after{content:'';width:120px;height:4px;background:var(--gold);display:block}
+    .presented{font-size:28px;margin-top:8px}
+    .player-name{
+      font-family:'Great Vibes',cursive;
+      color:var(--green);
+      font-size:78px;
+      line-height:1.05;
+      width:900px;
+      min-height:96px;
+      margin:12px auto 0;
+      padding-bottom:12px;
+      border-bottom:3px solid #56916b;
+      position:relative;
+      white-space:nowrap;
+      overflow:visible;
+      text-overflow:unset;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .player-name::before,.player-name::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--gold);position:absolute;bottom:-6px}.player-name::before{left:-5px}.player-name::after{right:-5px}
+    .award{margin-top:24px;font-family:'Oswald',sans-serif;font-size:31px;font-weight:700;display:flex;justify-content:center;align-items:center;gap:16px}
+    .award::before,.award::after{content:'★';color:var(--gold);font-size:28px}.award span::before,.award span::after{content:'';display:inline-block;width:70px;height:3px;background:var(--gold);vertical-align:middle;margin:0 12px}
+    .desc{max-width:780px;margin:22px auto 0;font-size:23px;line-height:1.45;position:relative;z-index:5}
+    .bottom{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:62px;
+  height:190px;
+  z-index:6;
+}
+
+
+    .medal-row{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:0;
+  display:flex;
+  align-items:center;
+}
+
+
+    
+    .medal-wrap{text-align:center;width:112px}
+    .medal{
+  width:110px;
+  height:110px;
+  border-radius:50%;
+  background:#fff;
+  border:6px solid #d7a91e;
+  position:relative;
+  box-shadow:0 8px 18px rgba(0,0,0,.15);
+}
+
+.medal::before{
+  content:'⚽';
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:52px;
+}
+
+    .medal::after{content:'★';position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:#a56d08}
+    .ribbons{display:flex;justify-content:center;gap:8px;margin-top:-8px}.ribbons span{width:28px;height:68px;background:var(--green);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}.ribbons span:nth-child(2){background:var(--gold)}
+    .signature{
+  position:absolute;
+  right:185px;
+  bottom:14px;
+  text-align:center;
+  width:320px;
+}
+
+.date-box{
+  position:absolute;
+  left:260px;
+  bottom:35px;
+  width:260px;
+  text-align:center;
+}
+
+.date-label{
+  color:#147142;
+  font-weight:700;
+  font-size:14px;
+  letter-spacing:2px;
+  margin-bottom:6px;
+}
+
+.date-value{
+  font-size:26px;
+  font-weight:700;
+  color:#111;
+  border-top:2px solid var(--gold);
+  padding-top:8px;
+  letter-spacing:1px;
+}
+
+
+    .sig-script{font-family:'Great Vibes',cursive;font-size:38px;padding-bottom:5px;border-bottom:3px solid #57956a;white-space:nowrap}
+    .sig-name{color:#147142;font-size:22px;font-weight:800;margin-top:8px}.sig-org{font-size:17px;font-weight:800}.sig-title{font-size:16px}
+
+    footer{background:#004e27;color:white;text-align:center;padding:28px 16px;font-weight:700}
+
+    @media(max-width:1000px){.menu{display:none}.hero-grid{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.wide{grid-column:span 1}.controls{grid-template-columns:1fr}.download-btn,.btn{width:100%}}
+    @media(max-width:1500px){#certificate{transform:scale(.78);transform-origin:top left;margin-bottom:-220px}}
+    @media(max-width:900px){.hero{padding:58px 0}.preview-area{padding:8px}#certificate{transform:scale(.48);margin-bottom:-520px}}
+    @media(max-width:560px){.nav-inner{height:68px}.brand{font-size:16px}.brand-logo{width:46px;height:46px}.hero p{font-size:18px}section{padding:52px 0}#certificate{transform:scale(.31);margin-bottom:-695px}}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#home"><span>নগর এক্সপ্রেস ফাউন্ডেশন</span></a>
+      <div class="menu"><a href="#foundation">ফাউন্ডেশন</a><a href="#certificate-maker">সার্টিফিকেট</a></div>
+    </div>
+  </nav>
+
+  <header class="hero" id="home">
+    <div class="container hero-grid">
+      <div>
+        <div class="pill">🌿 স্বেচ্ছাসেবী • অরাজনৈতিক • অলাভজনক</div>
+        <h1>নগর এক্সপ্রেস ফাউন্ডেশনে আপনাকে স্বাগতম</h1>
+        <p>২০২৫ সালে প্রতিষ্ঠিত একটি জনকল্যাণমূলক সংগঠন। শিক্ষা, কৃষি ও মানবিক সহায়তার মাধ্যমে একটি স্বনির্ভর, অন্তর্ভুক্তিমূলক ও মানবিক সমাজ গঠনে আমরা কাজ করছি।</p>
+        <div class="hero-actions"><a class="btn gold" href="#certificate-maker">সার্টিফিকেট বানান</a><a class="btn white" href="#foundation">আমাদের কার্যক্রম</a></div>
+      </div>
+      <div class="hero-card">
+        <h3>আমাদের মূলমন্ত্র</h3>
+        <ul><li>শিক্ষা, কৃষি ও মানবতার সেতুবন্ধন</li><li>যুবসমাজকে ইতিবাচক কাজে যুক্ত করা</li><li>খেলাধুলার মাধ্যমে সামাজিক বন্ধন শক্তিশালী করা</li><li>সমাজ পরিবর্তনের যাত্রায় সবাইকে সাথে নেওয়া</li></ul>
+      </div>
+    </div>
+  </header>
+
+  <section id="foundation">
+    <div class="container">
+      <div class="section-head"><h2>আমাদের কার্যক্রম</h2><p>বর্তমানে আমাদের কার্যক্রম প্রধানত মনসুর নগর ইউনিয়ন ও চরগ্রিশি ইউনিয়ন এলাকায় পরিচালিত হচ্ছে। ভবিষ্যতে বাংলাদেশের অন্যান্য দুর্যোগপ্রবণ ও অনুন্নত এলাকায় কার্যক্রম সম্প্রসারণের লক্ষ্য রয়েছে।</p></div>
+      <div class="grid">
+        <div class="card"><h3>📘 শিক্ষা সহায়তা</h3><p>দরিদ্র ও মেধাবী শিক্ষার্থীদের শিক্ষা সহায়তা প্রদান করে তাদের স্বপ্ন পূরণের পথে এগিয়ে নিতে কাজ করছি।</p></div>
+        <div class="card"><h3>🌾 কৃষি উন্নয়ন</h3><p>আধুনিক, টেকসই ও জলবায়ু-সচেতন কৃষি উন্নয়নের মাধ্যমে কৃষক ও সমাজের পাশে দাঁড়ানো আমাদের অঙ্গীকার।</p></div>
+        <div class="card"><h3>🤝 মানবিক সহায়তা</h3><p>অসহায় ও সুবিধাবঞ্চিত মানুষের জন্য মানবিক সহায়তা কার্যক্রম পরিচালনা করা আমাদের অন্যতম লক্ষ্য।</p></div>
+        <div class="card wide highlight"><h3>📍 কার্যক্রম এলাকা</h3><p>মনসুর নগর ইউনিয়ন ও চরগ্রিশি ইউনিয়ন থেকে শুরু করে ধাপে ধাপে দেশের দুর্যোগপ্রবণ ও অনুন্নত এলাকায় কাজ সম্প্রসারণের পরিকল্পনা রয়েছে।</p></div>
+        <div class="card highlight"><h3>📣 পাশে থাকুন</h3><p>আমাদের কার্যক্রম সম্পর্কে জানতে পেজটি Like ও Follow করুন এবং সমাজ পরিবর্তনের এই যাত্রায় আমাদের পাশে থাকুন।</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="certificate-section" id="certificate-maker">
+    <div class="container">
+      <div class="section-head"><h2>Player Certificate Generator</h2><p>Player নাম লিখুন, সঙ্গে সঙ্গে certificate preview update হবে। এরপর PDF বা PNG download করুন।</p></div>
+      <div class="controls">
+        <div><label for="playerName">Player Name</label><input id="playerName" type="text" value="MD. Habibur Rahman" placeholder="Enter player name"></div>
+        <button class="download-btn" onclick="downloadPNG()">Download PNG</button>
+        <button class="download-btn pdf" onclick="downloadPDF()">Download PDF</button>
+      </div>
+
+      <div class="preview-area">
+        <div id="certificate">
+          <div class="cert-bg"></div><div class="cert-border"></div><div class="brush-top"></div><div class="brush-bottom"></div><div class="dots-left"></div><div class="dots-right"></div>
+          <div class="cert-content">
+            <div class="cert-logo" style="font-size:26px;font-weight:800;color:var(--green);background:none;box-shadow:none;padding:0;border-radius:0;">Nagar Express Foundation</div>
+            <h1 class="cert-title">CERTIFICATE</h1>
+            <div class="subtitle">OF APPRECIATION</div>
+            <div class="presented">Presented to:</div>
+            <div class="player-name" id="certName">MD. Habibur Rahman</div>
+            <div class="award"><span>IN RECOGNITION OF PARTICIPATION</span></div>
+            <p class="desc">This certificate is proudly presented in recognition of participation, dedication, and true sportsmanship throughout the competition.<br>May you continue to inspire both on and off the field.</p>
+            <div class="bottom">
+              <div class="date-box"><div class="date-label">DATE</div><div class="date-value">29 MAY 2026</div></div>
+              <div class="medal-row"><div class="medal-wrap"><div class="medal"></div><div class="ribbons"><span></span><span></span></div></div></div>
+              <div class="signature"><div class="sig-script">Md. Sumon Miah</div><div class="sig-name">Md. Sumon Miah</div><div class="sig-org">Nagar Express Foundation</div><div class="sig-title"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 Nagar Express Foundation | শিক্ষা, কৃষি ও মানবতার সেতুবন্ধন</footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      const playerInput = document.getElementById('playerName');
+      const certName = document.getElementById('certName');
+
+      function safeFileName(text){
+        return (text || 'certificate').trim().split(' ').join('_') || 'certificate';
+      }
+
+      function updateName(){
+        const name = playerInput.value.trim() || 'Player Name';
+        certName.textContent = name;
+
+        // Long name hole auto font-size kombe, tai full name show korbe
+        if(name.length > 28){
+          certName.style.fontSize = '56px';
+        }else if(name.length > 22){
+          certName.style.fontSize = '64px';
+        }else if(name.length > 16){
+          certName.style.fontSize = '72px';
+        }else{
+          certName.style.fontSize = '78px';
+        }
+      }
+
+      playerInput.addEventListener('input', updateName);
+      updateName();
+
+      async function captureCertificate(){
+        const certificate = document.getElementById('certificate');
+        const oldTransform = certificate.style.transform;
+        const oldMargin = certificate.style.marginBottom;
+        certificate.style.transform = 'none';
+        certificate.style.marginBottom = '0';
+        await new Promise(resolve => setTimeout(resolve, 120));
+        const canvas = await html2canvas(certificate,{scale:2,useCORS:true,allowTaint:true,backgroundColor:'#f4f1e6',width:1448,height:1024,windowWidth:1600,windowHeight:1200,scrollX:0,scrollY:0});
+        certificate.style.transform = oldTransform;
+        certificate.style.marginBottom = oldMargin;
+        return canvas;
+      }
+
+      window.downloadPNG = async function(){
+        try{
+          if(typeof html2canvas === 'undefined'){alert('Download library load hoy nai. Internet connection check korun.');return;}
+          const canvas = await captureCertificate();
+          const link = document.createElement('a');
+          link.download = safeFileName(certName.textContent) + '_certificate.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);link.click();document.body.removeChild(link);
+        }catch(error){alert('PNG download problem hocche. Browser refresh diye abar try korun.');console.error(error);}
+      };
+
+      window.downloadPDF = async function(){
+        try{
+          if(typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF){alert('PDF library load hoy nai. Internet connection check korun.');return;}
+          const canvas = await captureCertificate();
+          const imgData = canvas.toDataURL('image/png');
+          const pdf = new window.jspdf.jsPDF('landscape','px',[1448,1024]);
+          pdf.addImage(imgData,'PNG',0,0,1448,1024);
+          pdf.save(safeFileName(certName.textContent) + '_certificate.pdf');
+        }catch(error){alert('PDF download problem hocche. Browser refresh diye abar try korun.');console.error(error);}
+      };
+    });
+  </script>
+</body>
+</html>
